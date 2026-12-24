@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b16">
+<title>TorneoPro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0c1410;--panel:#15231b;--panel2:#1c2d23;--green:#a8f05a;--muted:#9eafa3;--line:#2c4033;--white:#f4f8f4;--red:#ff7777;--gold:#f7d56b;--yellow:#facc15}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#1b3023 0,#0c1410 55%);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 18px 16px;max-width:960px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;gap:11px;align-items:center}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--green);color:#102015;display:grid;place-items:center;font-size:23px;font-weight:900}
+h1{font-size:23px;margin:0;letter-spacing:-.7px}
+.sub{color:var(--muted);font-size:12px;margin-top:2px}
+main{max-width:960px;margin:auto;padding:0 16px 40px}
+.hero{background:linear-gradient(135deg,#203b2b,#15231b);border:1px solid #34513d;border-radius:20px;padding:20px;margin-bottom:16px}
+.eyebrow{color:var(--green);font-weight:800;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+.hero h2{font-size:22px;margin:7px 0}
+.hero p{color:#c0cec4;margin:0;line-height:1.45}
+.tabs{display:flex;gap:7px;overflow:auto;margin:15px 0;padding-bottom:2px}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:10px 14px;border-radius:12px;white-space:nowrap;font-weight:700;cursor:pointer}
+.tab.active{background:var(--green);color:#142015;border-color:var(--green)}
+.card{background:rgba(21,35,27,.96);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
+.card h3{margin:0 0 13px;font-size:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+input,select{width:100%;background:#0d1811;border:1px solid #344a39;color:var(--white);padding:11px 12px;border-radius:10px;font:inherit;min-width:0}
+input[type="color"]{padding:2px;height:42px;cursor:pointer}
+button{font:inherit;cursor:pointer}
+.primary{background:var(--green);color:#142015;border:0;border-radius:11px;padding:11px 15px;font-weight:850}
+.secondary{background:var(--panel2);color:var(--white);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:700}
+.danger{color:var(--red);background:transparent;border:1px solid #4c2d2d;border-radius:9px;padding:6px 10px;font-weight:700;font-size:12px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}
+th{text-align:right;color:var(--muted);font-weight:700;padding:10px 7px;border-bottom:1px solid var(--line)}
+td{text-align:right;padding:11px 7px;border-bottom:1px solid #26372c;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-weight:800}
+.rank{color:var(--green);width:24px;display:inline-block}
+.team-inline{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.crest{width:28px;height:28px;flex:0 0 28px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;overflow:hidden}
+.crest.lg{width:44px;height:44px;flex:0 0 44px;border-radius:11px}
+.crest img{width:100%;height:100%;object-fit:cover}
+.color-dots{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
+.dot{width:10px;height:10px;border-radius:50%;border:1px solid #ffffff44;display:inline-block}
+
+/* Partidos */
+.round-title{margin:16px 0 6px;padding:6px 10px;background:#1c2e23;border-left:3px solid var(--green);border-radius:6px;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--green)}
+.match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+.team{font-weight:750;display:flex;align-items:center;gap:8px}
+.team.right{justify-content:flex-end;text-align:right}
+.score{display:flex;align-items:center;gap:6px}
+.score input{width:48px;text-align:center;padding:8px 3px;font-weight:900;font-size:16px}
+.score span{color:var(--muted);font-weight:800}
+.matchmeta{grid-column:1/-1;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.status-ok{color:var(--green);font-weight:700}
+.status-partial{color:var(--gold);font-weight:700}
+.cards-panel{grid-column:1/-1;background:#0e1913;border:1px solid #263a2e;border-radius:10px;padding:10px 12px;margin-top:4px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cards-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+.cards-group label{display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
+.cards-group input{width:46px;padding:4px 6px;font-size:12px;text-align:center}
+
+/* Eliminatorias */
+.bracket{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
+.bracket-col h4{margin:0 0 8px;color:var(--green);font-size:12px;text-transform:uppercase;letter-spacing:.7px}
+.bmatch{background:#101c15;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.bteam{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;font-size:13px}
+.bteam.win{color:var(--green);font-weight:800}
+.bteam:first-child{border-bottom:1px solid #223529}
+
+/* Selector de escudos */
+.team-form-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.colors-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.crest-preview{display:flex;align-items:center;gap:12px;background:#0d1811;border:1px solid #2e4535;border-radius:12px;padding:10px 12px}
+.crest-cats{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.cat-btn{border:1px solid var(--line);background:#0f1a13;color:var(--muted);padding:6px 10px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer}
+.cat-btn.active{background:var(--green);color:#102015;border-color:var(--green)}
+.crest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:240px;overflow:auto;padding:4px 2px}
+.crest-opt{background:#0f1a13;border:1px solid #2a3e31;border-radius:10px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--white);font-size:11px;text-align:center;cursor:pointer}
+.crest-opt:hover{border-color:var(--green)}
+.crest-opt.selected{border-color:var(--green);background:#1b3022;box-shadow:0 0 0 1px var(--green)}
+
+/* Stats */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.stat-box{background:#101c15;border:1px solid var(--line);border-radius:13px;padding:14px}
+.stat-box .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.stat-box .val{font-size:26px;font-weight:900;color:var(--green);margin-top:4px;font-variant-numeric:tabular-nums}
+.stat-box .subval{font-size:12px;color:#c9d6c9;margin-top:2px}
+
+.empty{color:var(--muted);text-align:center;padding:24px 8px}
+.hidden{display:none!important}
+.pill{font-size:11px;color:var(--green);background:#29412e;padding:5px 9px;border-radius:99px;font-weight:700}
+footer{text-align:center;color:#718477;font-size:11px;padding:22px}
+@media(min-width:650px){
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .hero{padding:25px}
+  .hero h2{font-size:27px}
+  .team-form-grid{grid-template-columns:1.5fr 1fr}
+}
+
+/* Ceremonia del campeón (conservada intacta) */
+.champion-action{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#f7d56b,#b98122);color:#241a05;border:0;border-radius:11px;padding:10px 13px;font-weight:900}
+.champion-action:disabled{opacity:.42;cursor:not-allowed}
+.celebration{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% 30%,#314c32 0,#101a14 55%,#070b08 100%);display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden}
+.celebration.hidden{display:none}
+.celebration-box{position:relative;z-index:2;text-align:center;width:min(100%,520px);padding:26px 18px 30px;border:1px solid #8c7135;border-radius:24px;background:linear-gradient(160deg,rgba(35,54,35,.96),rgba(12,22,15,.97));box-shadow:0 25px 90px #0009;animation:ceremonyIn .7s cubic-bezier(.2,.8,.2,1) both}
+.eyebrow-gold{color:#f5d779;font-size:11px;font-weight:900;letter-spacing:3px}
+.champ-name{font-size:clamp(26px,7vw,42px);font-weight:1000;letter-spacing:-1.2px;margin:8px 0;color:#fff;text-shadow:0 3px 20px #f0c95a66}
+.champ-sub{color:#c9d6c9;margin:0 0 10px}
+.trophy-stage{height:190px;display:flex;align-items:center;justify-content:center;position:relative;margin:6px auto 8px}
+.trophy{font-size:112px;filter:drop-shadow(0 10px 18px #f4c54c66);transform-origin:50% 90%;animation:liftTrophy 2.4s .45s cubic-bezier(.2,.8,.2,1) both}
+.captain{position:absolute;bottom:3px;width:86px;height:94px;animation:captainCelebrate 2.4s .3s ease-in-out both}
+.captain .head{position:absolute;left:34px;top:13px;width:19px;height:19px;border-radius:50%;background:#d8e6d5}
+.captain .body{position:absolute;left:29px;top:34px;width:29px;height:45px;border-radius:13px 13px 5px 5px;background:#a8f05a}
+.captain .arm{position:absolute;top:38px;width:11px;height:45px;border-radius:9px;background:#d8e6d5;transform-origin:50% 8%}
+.captain .arm.left{left:21px;transform:rotate(42deg);animation:armLeft 1s .5s ease-in-out both}
+.captain .arm.right{right:17px;transform:rotate(-42deg);animation:armRight 1s .5s ease-in-out both}
+.captain .leg{position:absolute;top:73px;width:12px;height:23px;border-radius:8px;background:#d8e6d5}
+.captain .leg.left{left:31px;transform:rotate(8deg)}.captain .leg.right{left:47px;transform:rotate(-8deg)}
+.confetti{position:absolute;inset:-10px;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-12%;left:var(--x);width:8px;height:14px;background:var(--c);border-radius:2px;opacity:0;animation:confettiFall var(--dur) var(--delay) linear infinite;transform:rotate(var(--rot))}
+.celebration-actions{display:flex;justify-content:center;gap:9px;margin-top:18px;flex-wrap:wrap}
+@keyframes ceremonyIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes liftTrophy{0%{transform:translateY(75px) scale(.55) rotate(-12deg);opacity:0}45%{opacity:1}75%{transform:translateY(-12px) scale(1.08) rotate(5deg)}100%{transform:translateY(-4px) scale(1) rotate(0)}}
+@keyframes captainCelebrate{0%{transform:translateY(35px);opacity:0}40%{opacity:1}100%{transform:translateY(0)}}
+@keyframes armLeft{from{transform:rotate(42deg)}to{transform:rotate(-55deg)}}
+@keyframes armRight{from{transform:rotate(-42deg)}to{transform:rotate(55deg)}}
+@keyframes confettiFall{0%{transform:translateY(-10vh) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(115vh) rotate(760deg);opacity:.9}}
+@media(prefers-reduced-motion:reduce){.trophy,.captain,.captain .arm,.confetti i,.celebration-box{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">🏆</div>
+    <div>
+      <h1>TorneoPro</h1>
+      <div class="sub">Tus torneos, tus reglas</div>
+    </div>
+  </div>
+  <span class="pill" id="offlineBadge">LISTO OFFLINE</span>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">Centro de competición</div>
+    <h2 id="tournamentTitle">Triangular FIFA</h2>
+    <p>Organiza ligas, grupos y eliminatorias, registra marcadores y tarjetas, y deja que la tabla y las estadísticas hagan las cuentas por ti.</p>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="table">📊 Posiciones</button>
+    <button class="tab" data-tab="matches">⚽ Partidos</button>
+    <button class="tab" data-tab="stats">📈 Estadísticas</button>
+    <button class="tab" data-tab="teams">👥 Equipos</button>
+    <button class="tab" data-tab="settings">⚙️ Torneo</button>
+  </div>
+
+  <!-- TAB POSICIONES -->
+  <section id="table" class="view">
+    <div class="card">
+      <div class="row">
+        <h3>Tabla de posiciones</h3>
+        <button class="champion-action" id="celebrateBtn" disabled>🏆 Celebrar campeón</button>
+      </div>
+      <div class="small muted" id="championHint" style="margin:-2px 0 12px">Registra al menos un resultado para habilitar la ceremonia.</div>
+      <div id="standingsContainer"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>🔥 Goles anotados</h3>
+        <div class="row"><span class="muted">Total del torneo</span><strong id="goalsTotal">0</strong></div>
+      </div>
+      <div class="card">
+        <h3>🎮 Formato</h3>
+        <div class="row"><span class="muted">Competición</span><strong id="formatLabel">Ida y vuelta</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB PARTIDOS -->
+  <section id="matches" class="view hidden">
+    <div class="card">
+      <div class="row">
+        <h3>Calendario y resultados</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="secondary" id="advanceKnockout" style="display:none">Avanzar llave</button>
+          <button class="secondary" id="generate">Generar calendario</button>
+        </div>
+      </div>
+      <p class="small muted" style="margin:6px 0 0">Los marcadores y tarjetas se guardan automáticamente al escribirlos.</p>
+      <div id="matchList"></div>
+    </div>
+  </section>
+
+  <!-- TAB ESTADÍSTICAS -->
+  <section id="stats" class="view hidden">
+    <div class="card">
+      <h3>Estadísticas del torneo</h3>
+      <div class="stat-grid" id="statsSummary"></div>
+    </div>
+    <div class="card">
+      <h3>Desglose por equipo</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Equipo</th><th>PJ</th><th>GF</th><th>GC</th><th>Prom. GF</th><th>🟨 Amar.</th><th>🟥 Rojas</th></tr></thead>
+          <tbody id="statsTeams"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB EQUIPOS -->
+  <section id="teams" class="view hidden">
+    <div class="card">
+      <h3>Agregar equipo</h3>
+      <div class="team-form-grid">
+        <div>
+          <label class="small muted">Nombre del equipo o jugador</label>
+          <input id="teamName" placeholder="Ej: Atlético Nacional, Real Madrid, Colombia..." style="margin-top:5px">
+        </div>
+        <div class="colors-row">
+          <div>
+            <label class="small muted">Color principal</label>
+            <input type="color" id="teamColor1" value="#a8f05a" style="margin-top:5px">
+          </div>
+          <div>
+            <label class="small muted">Color secundario</label>
+            <input type="color" id="teamColor2" value="#102015" style="margin-top:5px">
+          </div>
+        </div>
+      </div>
+
+      <div class="crest-preview" style="margin-top:12px">
+        <div id="previewCrest" class="crest lg"></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:800" id="previewName">Nuevo equipo</div>
+          <div class="small muted" id="previewLabel">Escudo personalizado</div>
+        </div>
+        <label class="secondary" style="font-size:12px;cursor:pointer;white-space:nowrap">
+          Subir escudo
+          <input type="file" id="customLogoInput" accept="image/*" style="display:none">
+        </label>
+      </div>
+
+      <div class="crest-cats">
+        <button class="cat-btn active" data-cat="UEFA">UEFA</button>
+        <button class="cat-btn" data-cat="CONMEBOL">CONMEBOL</button>
+        <button class="cat-btn" data-cat="SELECCIONES">Selecciones</button>
+        <input id="crestSearch" placeholder="Buscar escudo..." style="max-width:190px;padding:6px 10px;font-size:12px;margin-left:auto">
+      </div>
+      <div class="crest-grid" id="crestGrid"></div>
+
+      <div style="margin-top:12px;display:flex;justify-content:flex-end">
+        <button class="primary" id="addTeam">+ Agregar equipo</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Equipos participantes (<span id="teamCount">0</span>)</h3>
+      <div id="teamList"></div>
+    </div>
+  </section>
+
+  <!-- TAB CONFIGURACIÓN -->
+  <section id="settings" class="view hidden">
+    <div class="card">
+      <h3>Configuración del torneo</h3>
+      <label class="small muted">Nombre del torneo</label>
+      <input id="nameInput" value="Triangular FIFA" style="margin:7px 0 13px">
+      <label class="small muted">Formato de competición</label>
+      <select id="formatInput" style="margin:7px 0 14px">
+        <option value="homeaway">Liga · todos contra todos (ida y vuelta)</option>
+        <option value="single">Liga · todos contra todos (una vuelta)</option>
+        <option value="groups">Fase de grupos + eliminación directa</option>
+        <option value="knockout">Eliminación directa</option>
+      </select>
+      <button class="primary" id="saveSettings">Guardar configuración</button>
+    </div>
+    <div class="card">
+      <h3>Datos y respaldo local</h3>
+      <p class="muted small">Todos los cambios se guardan automáticamente en este dispositivo y funcionan sin conexión.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="secondary" id="exportData">Exportar respaldo JSON</button>
+        <label class="secondary" style="cursor:pointer">Importar JSON<input type="file" id="importData" accept="application/json" style="display:none"></label>
+        <button class="danger" id="reset">Restaurar torneo de ejemplo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CEREMONIA DEL CAMPEÓN -->
+  <div id="celebration" class="celebration hidden" role="dialog" aria-modal="true" aria-labelledby="championTitle">
+    <div class="confetti" id="confetti"></div>
+    <div class="celebration-box">
+      <div class="eyebrow-gold">TORNEOPRO PRESENTA</div>
+      <div class="trophy-stage">
+        <div class="trophy" aria-hidden="true">🏆</div>
+        <div class="captain" aria-hidden="true">
+          <span class="head"></span><span class="body" id="captainBody"></span>
+          <span class="arm left"></span><span class="arm right"></span>
+          <span class="leg left"></span><span class="leg right"></span>
+        </div>
+      </div>
+      <div class="eyebrow-gold">¡LOS CAMPEONES SON!</div>
+      <div id="champCrest" style="display:flex;justify-content:center;margin-top:8px"></div>
+      <div class="champ-name" id="championTitle">CAMPEÓN</div>
+      <p class="champ-sub">¡La gloria es suya! Una temporada para recordar.</p>
+      <div class="celebration-actions">
+        <button class="primary" id="replayCelebration">↻ Repetir celebración</button>
+        <button class="secondary" id="closeCelebration">Volver al torneo</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>TorneoPro · Hecho para jugar y competir · 100% local y sin conexión</footer>
+</main>
+
+<script>
+const KEY = 'torneopro-v1';
+
+/* Catálogo de escudos SVG integrados (100% offline) */
+const CREST_CATALOG = {
+  UEFA: [
+    {id:'rm', name:'Real Madrid', abbr:'RMA', c1:'#ffffff', c2:'#1d4ed8'},
+    {id:'fcb', name:'Barcelona', abbr:'FCB', c1:'#a50044', c2:'#004d98'},
+    {id:'atm', name:'Atlético Madrid', abbr:'ATM', c1:'#cb3524', c2:'#1d4ed8'},
+    {id:'mci', name:'Manchester City', abbr:'MCI', c1:'#6cabdd', c2:'#1c2c5b'},
+    {id:'liv', name:'Liverpool', abbr:'LIV', c1:'#c8102e', c2:'#00b2a9'},
+    {id:'ars', name:'Arsenal', abbr:'ARS', c1:'#ef0107', c2:'#063672'},
+    {id:'che', name:'Chelsea', abbr:'CHE', c1:'#034694', c2:'#dba111'},
+    {id:'bay', name:'Bayern Múnich', abbr:'BAY', c1:'#dc052d', c2:'#0066b2'},
+    {id:'bvb', name:'Borussia Dortmund', abbr:'BVB', c1:'#fde100', c2:'#111111'},
+    {id:'psg', name:'PSG', abbr:'PSG', c1:'#004170', c2:'#da291c'},
+    {id:'juv', name:'Juventus', abbr:'JUV', c1:'#111111', c2:'#ffffff'},
+    {id:'acm', name:'AC Milan', abbr:'ACM', c1:'#fb090b', c2:'#111111'},
+    {id:'int', name:'Inter Milán', abbr:'INT', c1:'#010e80', c2:'#111111'},
+    {id:'nap', name:'Napoli', abbr:'NAP', c1:'#12a0d7', c2:'#003c82'},
+    {id:'ben', name:'Benfica', abbr:'BEN', c1:'#e30613', c2:'#f7d56b'},
+    {id:'por', name:'Porto', abbr:'FCP', c1:'#0038a8', c2:'#ffffff'},
+    {id:'aja', name:'Ajax', abbr:'AJA', c1:'#d2122e', c2:'#ffffff'}
+  ],
+  CONMEBOL: [
+    {id:'riv', name:'River Plate', abbr:'RIV', c1:'#e41c23', c2:'#ffffff'},
+    {id:'boc', name:'Boca Juniors', abbr:'BOC', c1:'#003b73', c2:'#f4c542'},
+    {id:'fla', name:'Flamengo', abbr:'FLA', c1:'#c3281e', c2:'#111111'},
+    {id:'pal', name:'Palmeiras', abbr:'PAL', c1:'#006437', c2:'#ffffff'},
+    {id:'sao', name:'São Paulo', abbr:'SAO', c1:'#d10a11', c2:'#111111'},
+    {id:'cor', name:'Corinthians', abbr:'COR', c1:'#111111', c2:'#ffffff'},
+    {id:'flu', name:'Fluminense', abbr:'FLU', c1:'#870a28', c2:'#00613c'},
+    {id:'nal', name:'Atlético Nacional', abbr:'NAC', c1:'#007a33', c2:'#ffffff'},
+    {id:'mil', name:'Millonarios', abbr:'MIL', c1:'#003da5', c2:'#ffffff'},
+    {id:'ame', name:'América de Cali', abbr:'AME', c1:'#d6001c', c2:'#f7d56b'},
+    {id:'tol', name:'Deportes Tolima', abbr:'TOL', c1:'#6b1d2b', c2:'#f4c542'},
+    {id:'pen', name:'Peñarol', abbr:'PEN', c1:'#f7c600', c2:'#111111'},
+    {id:'nacu', name:'Nacional (URU)', abbr:'CNdF', c1:'#003893', c2:'#e41c23'},
+    {id:'col', name:'Colo-Colo', abbr:'CC', c1:'#ffffff', c2:'#111111'},
+    {id:'oli', name:'Olimpia', abbr:'OLI', c1:'#111111', c2:'#ffffff'},
+    {id:'ldu', name:'LDU Quito', abbr:'LDU', c1:'#ffffff', c2:'#003366'},
+    {id:'idv', name:'Ind. del Valle', abbr:'IDV', c1:'#002b7f', c2:'#111111'}
+  ],
+  SELECCIONES: [
+    {id:'s_col', name:'Colombia', abbr:'COL', c1:'#fcd116', c2:'#003893'},
+    {id:'s_arg', name:'Argentina', abbr:'ARG', c1:'#74acdf', c2:'#ffffff'},
+    {id:'s_bra', name:'Brasil', abbr:'BRA', c1:'#ffdf00', c2:'#009c3b'},
+    {id:'s_uru', name:'Uruguay', abbr:'URU', c1:'#55b5e5', c2:'#111111'},
+    {id:'s_chi', name:'Chile', abbr:'CHI', c1:'#d52b1e', c2:'#0039a6'},
+    {id:'s_ecu', name:'Ecuador', abbr:'ECU', c1:'#ffdd00', c2:'#034ea2'},
+    {id:'s_per', name:'Perú', abbr:'PER', c1:'#d91023', c2:'#ffffff'},
+    {id:'s_par', name:'Paraguay', abbr:'PAR', c1:'#d52b1e', c2:'#0038a8'},
+    {id:'s_ven', name:'Venezuela', abbr:'VEN', c1:'#800020', c2:'#f4c542'},
+    {id:'s_esp', name:'España', abbr:'ESP', c1:'#c60b1e', c2:'#ffc400'},
+    {id:'s_fra', name:'Francia', abbr:'FRA', c1:'#002395', c2:'#ed2939'},
+    {id:'s_ale', name:'Alemania', abbr:'GER', c1:'#111111', c2:'#dd0000'},
+    {id:'s_ita', name:'Italia', abbr:'ITA', c1:'#0066cc', c2:'#ffffff'},
+    {id:'s_ing', name:'Inglaterra', abbr:'ENG', c1:'#ffffff', c2:'#cf142b'},
+    {id:'s_por', name:'Portugal', abbr:'POR', c1:'#e42518', c2:'#006600'},
+    {id:'s_ned', name:'Países Bajos', abbr:'NED', c1:'#f36c21', c2:'#0038a8'},
+    {id:'s_bel', name:'Bélgica', abbr:'BEL', c1:'#e30613', c2:'#fdda24'},
+    {id:'s_cro', name:'Croacia', abbr:'CRO', c1:'#ff0000', c2:'#ffffff'},
+    {id:'s_mex', name:'México', abbr:'MEX', c1:'#006847', c2:'#ce1126'},
+    {id:'s_usa', name:'Estados Unidos', abbr:'USA', c1:'#002868', c2:'#bf0a30'},
+    {id:'s_jpn', name:'Japón', abbr:'JPN', c1:'#002395', c2:'#ffffff'},
+    {id:'s_mar', name:'Marruecos', abbr:'MAR', c1:'#c1272d', c2:'#006233'}
+  ]
+};
+
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function getContrastText(hex){
+  if(!hex || hex[0] !== '#' || hex.length !== 7) return '#102015';
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const yiq = ((r*299)+(g*587)+(b*114))/1000;
+  return yiq >= 150 ? '#101812' : '#ffffff';
+}
+
+function buildSvgCrest(abbr, c1, c2){
+  const safeAbbr = esc((abbr || 'TP').slice(0,4).toUpperCase());
+  const txt = getContrastText(c1);
+  return `<svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+    <path d="M32 4 56 12v18c0 16-10.5 25.5-24 30C18.5 55.5 8 46 8 30V12L32 4z" fill="${esc(c1)}" stroke="${esc(c2)}" stroke-width="5"/>
+    <path d="M12 28h40v8H12z" fill="${esc(c2)}" opacity="0.28"/>
+    <text x="32" y="38" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="${safeAbbr.length>3?'13':'15'}" fill="${txt}">${safeAbbr}</text>
+  </svg>`;
+}
+
+function renderTeamCrest(team, large=false){
+  const cls = large ? 'crest lg' : 'crest';
+  if(team && team.customLogo){
+    return `<span class="${cls}"><img src="${esc(team.customLogo)}" alt="${esc(team.name)}"></span>`;
+  }
+  const abbr = (team && team.abbr) ? team.abbr : (team && team.name ? team.name.slice(0,3).toUpperCase() : 'TP');
+  const c1 = (team && team.c1) || '#a8f05a';
+  const c2 = (team && team.c2) || '#102015';
+  return `<span class="${cls}">${buildSvgCrest(abbr, c1, c2)}</span>`;
+}
+
+const sample = {
+  name: 'Triangular FIFA',
+  format: 'homeaway',
+  teams: [
+    {name:'Tomás', abbr:'TOM', c1:'#a8f05a', c2:'#102015', customLogo:null},
+    {name:'Martín', abbr:'MAR', c1:'#38bdf8', c2:'#0c4a6e', customLogo:null},
+    {name:'Juan José', abbr:'JJ', c1:'#f7d56b', c2:'#78350f', customLogo:null}
+  ],
+  matches: [
+    {id:1, a:'Juan José', b:'Martín', round:'Ida', group:'', played:true, ga:0, gb:1, ya:1, yb:0, ra:0, rb:0},
+    {id:2, a:'Tomás', b:'Juan José', round:'Ida', group:'', played:false, ga:'', gb:'', ya:0, yb:0, ra:0, rb:0},
+    {id:3, a:'Martín', b:'Tomás', round:'Ida', group:'', played:false, ga:'', gb:'', ya:0, yb:0, ra:0, rb:0},
+    {id:4, a:'Martín', b:'Juan José', round:'Vuelta', group:'', played:false, ga:'', gb:'', ya:0, yb:0, ra:0, rb:0},
+    {id:5, a:'Juan José', b:'Tomás', round:'Vuelta', group:'', played:false, ga:'', gb:'', ya:0, yb:0, ra:0, rb:0},
+    {id:6, a:'Tomás', b:'Martín', round:'Vuelta', group:'', played:false, ga:'', gb:'', ya:0, yb:0, ra:0, rb:0}
+  ]
+};
+
+function migrateData(raw){
+  if(!raw || !Array.isArray(raw.teams)) return JSON.parse(JSON.stringify(sample));
+  raw.teams = raw.teams.map(t => {
+    if(typeof t === 'string'){
+      return {name:t, abbr:t.slice(0,3).toUpperCase(), c1:'#a8f05a', c2:'#102015', customLogo:null};
+    }
+    return {
+      name: t.name || 'Equipo',
+      abbr: t.abbr || (t.name || 'EQ').slice(0,3).toUpperCase(),
+      c1: t.c1 || '#a8f05a',
+      c2: t.c2 || '#102015',
+      customLogo: t.customLogo || null
+    };
+  });
+  if(!Array.isArray(raw.matches)) raw.matches = [];
+  raw.matches = raw.matches.map((m, idx) => {
+    const ga = (m.ga === '' || m.ga === null || m.ga === undefined) ? '' : Math.max(0, Math.min(99, parseInt(m.ga,10) || 0));
+    const gb = (m.gb === '' || m.gb === null || m.gb === undefined) ? '' : Math.max(0, Math.min(99, parseInt(m.gb,10) || 0));
+    return {
+      id: m.id || (idx + 1),
+      a: m.a,
+      b: m.b,
+      round: m.round || 'Ida',
+      group: m.group || '',
+      played: (ga !== '' && gb !== ''),
+      ga, gb,
+      ya: parseInt(m.ya, 10) || 0,
+      yb: parseInt(m.yb, 10) || 0,
+      ra: parseInt(m.ra, 10) || 0,
+      rb: parseInt(m.rb, 10) || 0
+    };
+  });
+  if(!['single','homeaway','groups','knockout'].includes(raw.format)) raw.format = 'homeaway';
+  return raw;
+}
+
+let data;
+try {
+  const stored = localStorage.getItem(KEY);
+  data = stored ? migrateData(JSON.parse(stored)) : JSON.parse(JSON.stringify(sample));
+} catch(e) {
+  data = JSON.parse(JSON.stringify(sample));
+}
+
+function persist(){
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e) {}
+}
+function save(){ persist(); render(); }
+
+function findTeam(name){
+  return data.teams.find(t => t.name === name) || {name, abbr:(name||'?').slice(0,3).toUpperCase(), c1:'#344a39', c2:'#102015', customLogo:null};
+}
+
+function computeStandings(teamNames, matchSubset){
+  const list = teamNames.map(n => ({n, pj:0, pg:0, pe:0, pp:0, gf:0, gc:0, ya:0, ra:0, pts:0}));
+  matchSubset.forEach(m => {
+    const a = list.find(x => x.n === m.a);
+    const b = list.find(x => x.n === m.b);
+    if(!a || !b) return;
+    a.ya += (parseInt(m.ya,10)||0);
+    a.ra += (parseInt(m.ra,10)||0);
+    b.ya += (parseInt(m.yb,10)||0);
+    b.ra += (parseInt(m.rb,10)||0);
+    if(!m.played) return;
+    const x = +m.ga, y = +m.gb;
+    a.pj++; b.pj++;
+    a.gf += x; a.gc += y;
+    b.gf += y; b.gc += x;
+    if(x > y){ a.pg++; a.pts += 3; b.pp++; }
+    else if(x < y){ b.pg++; b.pts += 3; a.pp++; }
+    else { a.pe++; b.pe++; a.pts++; b.pts++; }
+  });
+  return list.sort((a,b) => b.pts - a.pts || (b.gf - b.gc) - (a.gf - a.gc) || b.gf - a.gf || a.n.localeCompare(b.n));
+}
+
+function standingsTableHTML(rows){
+  if(!rows.length) return '<div class="empty">Agrega participantes para comenzar.</div>';
+  return `<div class="tablewrap"><table>
+    <thead><tr><th>Equipo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DG</th><th>PTS</th></tr></thead>
+    <tbody>${rows.map((x,i)=>{
+      const t = findTeam(x.n);
+      const dg = x.gf - x.gc;
+      return `<tr>
+        <td><span class="rank">${i+1}.</span><span class="team-inline">${renderTeamCrest(t)}${esc(x.n)}</span></td>
+        <td>${x.pj}</td><td>${x.pg}</td><td>${x.pe}</td><td>${x.pp}</td>
+        <td>${x.gf}</td><td>${x.gc}</td><td>${dg>0?'+':''}${dg}</td><td><b>${x.pts}</b></td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+}
+
+function formatName(f){
+  return {single:'Liga · una vuelta', homeaway:'Ida y vuelta', groups:'Grupos + eliminatoria', knockout:'Eliminación directa'}[f] || 'Ida y vuelta';
+}
+
+function renderStandingsAndSummary(){
+  const container = document.getElementById('standingsContainer');
+  if(data.format === 'groups'){
+    const groups = [...new Set(data.matches.filter(m=>m.group).map(m=>m.group))].sort();
+    if(groups.length){
+      container.innerHTML = groups.map(g => {
+        const gm = data.matches.filter(m => m.group === g);
+        const names = [...new Set(gm.flatMap(m => [m.a, m.b]))];
+        return `<h4 style="margin:12px 0 6px;color:var(--green)">${esc(g)}</h4>` + standingsTableHTML(computeStandings(names, gm));
+      }).join('');
+    } else {
+      container.innerHTML = standingsTableHTML(computeStandings(data.teams.map(t=>t.name), data.matches));
+    }
+  } else if(data.format === 'knockout'){
+    const rounds = [...new Set(data.matches.map(m => m.round))];
+    if(rounds.length){
+      container.innerHTML = `<div class="bracket">${rounds.map(r => {
+        const rm = data.matches.filter(m => m.round === r);
+        return `<div class="bracket-col"><h4>${esc(r)}</h4>${rm.map(m => {
+          const wa = m.played && +m.ga > +m.gb;
+          const wb = m.played && +m.gb > +m.ga;
+          return `<div class="bmatch">
+            <div class="bteam ${wa?'win':''}"><span class="team-inline">${renderTeamCrest(findTeam(m.a))}${esc(m.a)}</span><b>${m.ga!==''?m.ga:'-'}</b></div>
+            <div class="bteam ${wb?'win':''}"><span class="team-inline">${renderTeamCrest(findTeam(m.b))}${esc(m.b)}</span><b>${m.gb!==''?m.gb:'-'}</b></div>
+          </div>`;
+        }).join('')}</div>`;
+      }).join('')}</div>`;
+    } else {
+      container.innerHTML = '<div class="empty">Genera el calendario para ver las llaves de eliminación directa.</div>';
+    }
+  } else {
+    container.innerHTML = standingsTableHTML(computeStandings(data.teams.map(t=>t.name), data.matches));
+  }
+
+  document.getElementById('goalsTotal').textContent = data.matches.filter(m=>m.played).reduce((n,m)=>n+(+m.ga)+(+m.gb), 0);
+  const hasResults = data.matches.some(m=>m.played);
+  const cb = document.getElementById('celebrateBtn');
+  if(cb) cb.disabled = !hasResults;
+  const hint = document.getElementById('championHint');
+  if(hint) hint.textContent = hasResults ? 'El líder actual de la tabla recibirá la ceremonia de campeón.' : 'Registra al menos un resultado para habilitar la ceremonia.';
+}
+
+function renderStats(){
+  const played = data.matches.filter(m => m.played);
+  const pending = data.matches.length - played.length;
+  const totalGoals = played.reduce((n,m) => n + (+m.ga) + (+m.gb), 0);
+  const avgGoals = played.length ? (totalGoals / played.length).toFixed(2) : '0.00';
+  const totalY = data.matches.reduce((n,m) => n + (parseInt(m.ya,10)||0) + (parseInt(m.yb,10)||0), 0);
+  const totalR = data.matches.reduce((n,m) => n + (parseInt(m.ra,10)||0) + (parseInt(m.rb,10)||0), 0);
+  let biggest = null;
+  played.forEach(m => {
+    const diff = Math.abs(+m.ga - +m.gb);
+    if(!biggest || diff > biggest.diff) biggest = {diff, label:`${m.a} ${m.ga}-${m.gb} ${m.b}`};
+  });
+
+  document.getElementById('statsSummary').innerHTML = `
+    <div class="stat-box"><div class="lbl">Partidos jugados</div><div class="val">${played.length}</div><div class="subval">${pending} pendientes</div></div>
+    <div class="stat-box"><div class="lbl">Goles totales</div><div class="val">${totalGoals}</div><div class="subval">${avgGoals} por partido</div></div>
+    <div class="stat-box"><div class="lbl">Tarjetas amarillas</div><div class="val" style="color:var(--yellow)">${totalY}</div><div class="subval">Total acumuladas</div></div>
+    <div class="stat-box"><div class="lbl">Tarjetas rojas</div><div class="val" style="color:var(--red)">${totalR}</div><div class="subval">Total acumuladas</div></div>
+    <div class="stat-box" style="grid-column:1/-1"><div class="lbl">Mayor goleada</div><div class="val" style="font-size:18px">${biggest ? esc(biggest.label) : 'Sin resultados'}</div></div>
+  `;
+
+  const st = computeStandings(data.teams.map(t=>t.name), data.matches);
+  document.getElementById('statsTeams').innerHTML = st.map(x => {
+    const avg = x.pj ? (x.gf / x.pj).toFixed(2) : '0.00';
+    return `<tr>
+      <td><span class="team-inline">${renderTeamCrest(findTeam(x.n))}${esc(x.n)}</span></td>
+      <td>${x.pj}</td><td>${x.gf}</td><td>${x.gc}</td><td>${avg}</td><td>${x.ya}</td><td>${x.ra}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7">Sin equipos.</td></tr>';
+}
+
+function renderMatches(){
+  const advBtn = document.getElementById('advanceKnockout');
+  advBtn.style.display = (data.format === 'knockout' || data.format === 'groups') ? 'inline-block' : 'none';
+
+  const list = document.getElementById('matchList');
+  if(!data.matches.length){
+    list.innerHTML = '<div class="empty">Agrega al menos dos participantes y pulsa <b>Generar calendario</b>.</div>';
+    return;
+  }
+  let html = '';
+  let lastRound = null;
+  data.matches.forEach(m => {
+    const rLabel = m.group ? `${m.round} · ${m.group}` : m.round;
+    if(rLabel !== lastRound){
+      html += `<div class="round-title">${esc(rLabel)}</div>`;
+      lastRound = rLabel;
+    }
+    const ta = findTeam(m.a), tb = findTeam(m.b);
+    const valA = (m.ga !== '' && m.ga !== null && m.ga !== undefined) ? m.ga : '';
+    const valB = (m.gb !== '' && m.gb !== null && m.gb !== undefined) ? m.gb : '';
+    const statusText = m.played ? '<span class="status-ok">✓ Resultado guardado</span>'
+      : (valA !== '' || valB !== '' ? '<span class="status-partial">● Marcador incompleto (falta rival)</span>' : 'Pendiente');
+    html += `<div class="match" data-match-id="${m.id}">
+      <div class="team">${renderTeamCrest(ta)}<span>${esc(m.a)}</span></div>
+      <div class="score">
+        <input type="number" min="0" max="99" inputmode="numeric" aria-label="Goles ${esc(m.a)}" value="${valA}" placeholder="-" data-score="${m.id}" data-side="a">
+        <span>:</span>
+        <input type="number" min="0" max="99" inputmode="numeric" aria-label="Goles ${esc(m.b)}" value="${valB}" placeholder="-" data-score="${m.id}" data-side="b">
+      </div>
+      <div class="team right"><span>${esc(m.b)}</span>${renderTeamCrest(tb)}</div>
+      <div class="matchmeta">
+        <span>${esc(rLabel)}</span>
+        <span data-status="${m.id}">${statusText}</span>
+        <button class="secondary" style="padding:4px 9px;font-size:11px" data-toggle-cards="${m.id}">🟨🟥 Tarjetas</button>
+      </div>
+      <div class="cards-panel hidden" id="cards-${m.id}">
+        <div class="cards-group"><strong>${esc(m.a)}</strong>
+          <label>🟨 <input type="number" min="0" max="11" value="${m.ya||0}" data-card="${m.id}" data-field="ya"></label>
+          <label>🟥 <input type="number" min="0" max="5" value="${m.ra||0}" data-card="${m.id}" data-field="ra"></label>
+        </div>
+        <div class="cards-group" style="justify-content:flex-end"><strong>${esc(m.b)}</strong>
+          <label>🟨 <input type="number" min="0" max="11" value="${m.yb||0}" data-card="${m.id}" data-field="yb"></label>
+          <label>🟥 <input type="number" min="0" max="5" value="${m.rb||0}" data-card="${m.id}" data-field="rb"></label>
+        </div>
+      </div>
+    </div>`;
+  });
+  list.innerHTML = html;
+}
+
+function render(){
+  document.getElementById('tournamentTitle').textContent = data.name;
+  document.getElementById('nameInput').value = data.name;
+  document.getElementById('formatInput').value = data.format;
+  document.getElementById('formatLabel').textContent = formatName(data.format);
+  document.getElementById('teamCount').textContent = data.teams.length;
+
+  renderStandingsAndSummary();
+  renderMatches();
+  renderStats();
+
+  document.getElementById('teamList').innerHTML = data.teams.map((t,i) => `
+    <div class="row" style="padding:11px 0;border-bottom:1px solid var(--line)">
+      <div class="team-inline">
+        ${renderTeamCrest(t)}
+        <strong>${esc(t.name)}</strong>
+        <span class="color-dots">
+          <span class="dot" style="background:${esc(t.c1)}"></span>
+          <span class="dot" style="background:${esc(t.c2)}"></span>
+        </span>
+      </div>
+      <button class="danger" data-remove="${i}">Quitar</button>
+    </div>
+  `).join('') || '<div class="empty">Todavía no hay equipos participantes.</div>';
+}
+
+/* Actualización EN SITIO de marcadores y tarjetas (CORRIGE el bug de borrado y pérdida de foco) */
+function handleScoreUpdate(e){
+  const id = +e.target.dataset.score;
+  if(!id) return;
+  const m = data.matches.find(x => x.id === id);
+  if(!m) return;
+  const side = e.target.dataset.side;
+  const raw = e.target.value.trim();
+  const val = raw === '' ? '' : Math.max(0, Math.min(99, Math.floor(+raw)));
+  m[side === 'a' ? 'ga' : 'gb'] = Number.isNaN(val) ? '' : val;
+  m.played = (m.ga !== '' && m.gb !== '');
+  persist();
+
+  const statusEl = document.querySelector(`[data-status="${id}"]`);
+  if(statusEl){
+    statusEl.innerHTML = m.played
+      ? '<span class="status-ok">✓ Resultado guardado</span>'
+      : (m.ga !== '' || m.gb !== '' ? '<span class="status-partial">● Marcador incompleto (falta rival)</span>' : 'Pendiente');
+  }
+  renderStandingsAndSummary();
+  renderStats();
+}
+
+const matchListEl = document.getElementById('matchList');
+matchListEl.addEventListener('input', e => {
+  if(e.target.dataset.score) handleScoreUpdate(e);
+  if(e.target.dataset.card){
+    const id = +e.target.dataset.card;
+    const m = data.matches.find(x => x.id === id);
+    if(!m) return;
+    m[e.target.dataset.field] = Math.max(0, Math.min(11, parseInt(e.target.value,10)||0));
+    persist();
+    renderStats();
+  }
+});
+matchListEl.addEventListener('change', e => {
+  if(e.target.dataset.score) handleScoreUpdate(e);
+});
+matchListEl.addEventListener('click', e => {
+  const tid = e.target.dataset.toggleCards;
+  if(tid){
+    const panel = document.getElementById('cards-' + tid);
+    if(panel) panel.classList.toggle('hidden');
+  }
+});
+
+/* Tabs */
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('hidden', x.id !== b.dataset.tab));
+}));
+
+/* Selector de escudos */
+let activeCat = 'UEFA';
+let selectedCrest = {abbr:'RMA', c1:'#a8f05a', c2:'#102015', customLogo:null, label:'Escudo personalizado'};
+
+function updateCrestPreview(){
+  const nm = document.getElementById('teamName').value.trim();
+  const c1 = document.getElementById('teamColor1').value;
+  const c2 = document.getElementById('teamColor2').value;
+  const abbr = nm ? (selectedCrest.abbr && selectedCrest.label !== 'Escudo personalizado' ? selectedCrest.abbr : nm.slice(0,3).toUpperCase()) : selectedCrest.abbr;
+  document.getElementById('previewCrest').innerHTML = selectedCrest.customLogo
+    ? `<img src="${esc(selectedCrest.customLogo)}" alt="Escudo">`
+    : buildSvgCrest(abbr, c1, c2);
+  document.getElementById('previewName').textContent = nm || 'Nuevo equipo';
+  document.getElementById('previewLabel').textContent = selectedCrest.label;
+}
+
+function renderCrestGrid(){
+  const q = document.getElementById('crestSearch').value.trim().toLowerCase();
+  const items = (CREST_CATALOG[activeCat] || []).filter(c => !q || c.name.toLowerCase().includes(q) || c.abbr.toLowerCase().includes(q));
+  document.getElementById('crestGrid').innerHTML = items.map(c => `
+    <button type="button" class="crest-opt" data-crest-id="${c.id}">
+      <span class="crest">${buildSvgCrest(c.abbr, c.c1, c.c2)}</span>
+      <span>${esc(c.name)}</span>
+    </button>
+  `).join('') || '<div class="muted small" style="grid-column:1/-1;text-align:center;padding:12px">Sin coincidencias</div>';
+}
+
+document.querySelectorAll('.cat-btn').forEach(b => b.addEventListener('click', () => {
+  activeCat = b.dataset.cat;
+  document.querySelectorAll('.cat-btn').forEach(x => x.classList.toggle('active', x === b));
+  renderCrestGrid();
+}));
+document.getElementById('crestSearch').addEventListener('input', renderCrestGrid);
+document.getElementById('crestGrid').addEventListener('click', e => {
+  const btn = e.target.closest('[data-crest-id]');
+  if(!btn) return;
+  const id = btn.dataset.crestId;
+  const c = Object.values(CREST_CATALOG).flat().find(x => x.id === id);
+  if(!c) return;
+  selectedCrest = {abbr:c.abbr, c1:c.c1, c2:c.c2, customLogo:null, label:activeCat + ' · ' + c.name};
+  document.getElementById('teamColor1').value = c.c1;
+  document.getElementById('teamColor2').value = c.c2;
+  if(!document.getElementById('teamName').value.trim()){
+    document.getElementById('teamName').value = c.name;
+  }
+  document.querySelectorAll('.crest-opt').forEach(x => x.classList.toggle('selected', x === btn));
+  updateCrestPreview();
+});
+document.getElementById('teamName').addEventListener('input', updateCrestPreview);
+document.getElementById('teamColor1').addEventListener('input', e => { selectedCrest.c1 = e.target.value; updateCrestPreview(); });
+document.getElementById('teamColor2').addEventListener('input', e => { selectedCrest.c2 = e.target.value; updateCrestPreview(); });
+document.getElementById('customLogoInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    selectedCrest.customLogo = ev.target.result;
+    selectedCrest.label = 'Imagen subida';
+    updateCrestPreview();
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('addTeam').onclick = () => {
+  const n = document.getElementById('teamName').value.trim();
+  if(!n){ alert('Escribe el nombre del equipo.'); return; }
+  if(data.teams.some(x => x.name.toLowerCase() === n.toLowerCase())){ alert('Ese equipo ya existe.'); return; }
+  const c1 = document.getElementById('teamColor1').value;
+  const c2 = document.getElementById('teamColor2').value;
+  const abbr = (selectedCrest.label !== 'Escudo personalizado' && selectedCrest.abbr) ? selectedCrest.abbr : n.slice(0,3).toUpperCase();
+  data.teams.push({name:n, abbr, c1, c2, customLogo:selectedCrest.customLogo});
+  document.getElementById('teamName').value = '';
+  selectedCrest = {abbr:'TP', c1, c2, customLogo:null, label:'Escudo personalizado'};
+  document.querySelectorAll('.crest-opt').forEach(x => x.classList.remove('selected'));
+  updateCrestPreview();
+  save();
+};
+
+document.getElementById('teamList').onclick = e => {
+  const i = e.target.dataset.remove;
+  if(i === undefined) return;
+  const n = data.teams[+i].name;
+  if(!confirm('¿Quitar a ' + n + ' y sus partidos?')) return;
+  data.teams.splice(+i, 1);
+  data.matches = data.matches.filter(m => m.a !== n && m.b !== n);
+  save();
+};
+
+/* Generador de calendarios */
+function makeSchedule(){
+  const t = data.teams.map(x => x.name);
+  if(t.length < 2){ alert('Agrega al menos dos equipos.'); return; }
+  let all = [];
+  let nextId = 1;
+  if(data.format === 'single' || data.format === 'homeaway'){
+    const one = [];
+    for(let i=0;i<t.length;i++) for(let j=i+1;j<t.length;j++) one.push({a:t[i], b:t[j]});
+    one.forEach(p => all.push({id:nextId++, a:p.a, b:p.b, round:'Ida', group:'', played:false, ga:'', gb:'', ya:0, yb:0, ra:0, rb:0}));
+    if(data.format === 'homeaway'){
+      one.forEach(p => all.push({id:nextId++, a:p.b, b:p.a, round:'Vuelta', group:'', played:false, ga:'', gb:'', ya:0, yb:0, ra:0, rb:0}));
+    }
+  } else if(data.format === 'groups'){
+    const shuffled = [...t];
+    const gA = [], gB = [];
+    shuffled.forEach((n, idx) => (idx % 2 === 0 ? gA : gB).push(n));
+    [['Grupo A', gA], ['Grupo B', gB]].forEach(([gn, list]) => {
+      for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++){
+        all.push({id:nextId++, a:list[i], b:list[j], round:'Fase de grupos', group:gn, played:false, ga:'', gb:'', ya:0, yb:0, ra:0, rb:0});
+      }
+    });
+  } else if(data.format === 'knockout'){
+    const rName = t.length > 8 ? 'Octavos' : (t.length > 4 ? 'Cuartos' : (t.length > 2 ? 'Semifinales' : 'Final'));
+    for(let i=0; i+1<t.length; i+=2){
+      all.push({id:nextId++, a:t[i], b:t[i+1], round:rName, group:'', played:false, ga:'', gb:'', ya:0, yb:0, ra:0, rb:0});
+    }
+  }
+  data.matches = all;
+  save();
+}
+
+document.getElementById('generate').onclick = () => {
+  if(data.matches.length && !confirm('Esto reemplazará el calendario y los resultados actuales. ¿Continuar?')) return;
+  makeSchedule();
+};
+
+document.getElementById('advanceKnockout').onclick = () => {
+  let winners = [];
+  if(data.format === 'groups' && !data.matches.some(m => m.round !== 'Fase de grupos')){
+    const groups = [...new Set(data.matches.filter(m=>m.group).map(m=>m.group))].sort();
+    const quals = [];
+    groups.forEach(g => {
+      const gm = data.matches.filter(m => m.group === g);
+      const names = [...new Set(gm.flatMap(m => [m.a, m.b]))];
+      const st = computeStandings(names, gm);
+      quals.push(...st.slice(0,2).map(x => x.n));
+    });
+    if(quals.length < 2){ alert('Faltan equipos clasificados.'); return; }
+    winners = quals;
+  } else {
+    const lastRound = data.matches[data.matches.length - 1]?.round;
+    const rm = data.matches.filter(m => m.round === lastRound);
+    if(rm.some(m => !m.played)){ alert('Termina todos los partidos de la ronda actual primero.'); return; }
+    if(rm.length <= 1){ alert('Ya se disputó la final.'); return; }
+    winners = rm.map(m => (+m.ga >= +m.gb ? m.a : m.b));
+  }
+  const rName = winners.length > 4 ? 'Cuartos' : (winners.length > 2 ? 'Semifinales' : 'Final');
+  let nextId = Math.max(0, ...data.matches.map(m=>m.id)) + 1;
+  for(let i=0; i+1<winners.length; i+=2){
+    data.matches.push({id:nextId++, a:winners[i], b:winners[i+1], round:rName, group:'', played:false, ga:'', gb:'', ya:0, yb:0, ra:0, rb:0});
+  }
+  save();
+};
+
+/* Configuración y respaldos */
+document.getElementById('saveSettings').onclick = () => {
+  data.name = document.getElementById('nameInput').value.trim() || 'Mi torneo';
+  data.format = document.getElementById('formatInput').value;
+  save();
+};
+document.getElementById('exportData').onclick = () => {
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'TorneoPro_respaldo.json';
+  a.click();
+};
+document.getElementById('importData').onchange = e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try { data = migrateData(JSON.parse(ev.target.result)); save(); alert('Respaldo importado correctamente.'); }
+    catch(err) { alert('Archivo JSON inválido.'); }
+  };
+  r.readAsText(file);
+};
+document.getElementById('reset').onclick = () => {
+  if(confirm('¿Restaurar el torneo de ejemplo? Se perderán los cambios actuales.')){
+    data = JSON.parse(JSON.stringify(sample));
+    save();
+  }
+};
+
+/* Ceremonia del campeón */
+function playCelebration(){
+  const ranked = computeStandings(data.teams.map(t=>t.name), data.matches);
+  if(!ranked.length || !data.matches.some(m=>m.played)){
+    alert('Registra al menos un resultado antes de celebrar.');
+    return;
+  }
+  const champTeam = findTeam(ranked[0].n);
+  document.getElementById('championTitle').textContent = champTeam.name.toUpperCase();
+  document.getElementById('champCrest').innerHTML = renderTeamCrest(champTeam, true);
+  document.getElementById('captainBody').style.background = champTeam.c1 || '#a8f05a';
+  const layer = document.getElementById('confetti');
+  layer.innerHTML = '';
+  const colors = ['#f7d56b', champTeam.c1 || '#a8f05a', '#ffffff', '#e879f9', '#60a5fa', '#fb923c'];
+  for(let i=0;i<75;i++){
+    const bit = document.createElement('i');
+    bit.style.setProperty('--x', Math.random()*100 + '%');
+    bit.style.setProperty('--c', colors[i % colors.length]);
+    bit.style.setProperty('--dur', (3 + Math.random()*3) + 's');
+    bit.style.setProperty('--delay', (Math.random()*2) + 's');
+    bit.style.setProperty('--rot', Math.random()*180 + 'deg');
+    layer.appendChild(bit);
+  }
+  const modal = document.getElementById('celebration');
+  modal.classList.remove('hidden');
+  const box = modal.querySelector('.celebration-box');
+  box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
+}
+document.getElementById('celebrateBtn').onclick = playCelebration;
+document.getElementById('replayCelebration').onclick = playCelebration;
+document.getElementById('closeCelebration').onclick = () => document.getElementById('celebration').classList.add('hidden');
+document.getElementById('celebration').addEventListener('click', e => { if(e.target.id === 'celebration') e.currentTarget.classList.add('hidden'); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') document.getElementById('celebration').classList.add('hidden'); });
+
+/* Inicialización */
+renderCrestGrid();
+updateCrestPreview();
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
