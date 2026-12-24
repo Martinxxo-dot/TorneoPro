@@ -2,7 +2,7 @@
   "id": "/",
   "name": "TorneoPro",
   "short_name": "TorneoPro",
-  "description": "Organiza torneos, partidos y estadísticas sin conexión.",
+  "description": ""description": "TorneoPro es una aplicación para crear y organizar torneos de fútbol, gestionar equipos, registrar resultados, consultar tablas de posiciones y estadísticas.",",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
